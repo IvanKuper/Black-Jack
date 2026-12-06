@@ -2,16 +2,22 @@
 
 A browser Blackjack game. Bet chips, hit, stand, double down and try to beat the dealer. Your chips and streak are saved in the browser.
 
+**Live:** https://blackjack-by-ivan-kuper.netlify.app
+
+![Screenshot](docs/screenshot.jpg)
+
+**Built with:** HTML, CSS, Bootstrap 5 and plain JavaScript.
+
 ## Play
 
 No install needed. Open `index.html` in a browser.
 
 ## How to play
 
-1. Enter a bet and press **Deal**.
+1. Click the chips to place a bet and press **Deal**.
 2. **Hit** takes another card. **Stand** ends your turn and the dealer plays.
 3. **Double** doubles your bet and takes one card.
-4. **New round** starts again with the same chips. **Reset** clears your saved chips and streak.
+4. **New round** starts again with the same chips. **Reset Chips** clears your saved chips and streak.
 
 ## Project files
 
@@ -20,7 +26,7 @@ No install needed. Open `index.html` in a browser.
 | `index.html` | Page layout and links |
 | `app.js` | Game logic, dealing, scoring and saving state |
 | `style.css` | Styling |
-| `imgs/` | Card and table images |
+| `imgs/` | Logo and profile photo |
 
 ## Notes
 
