@@ -299,6 +299,7 @@ h1.title {
 
 /* ---------- Message ---------- */
 #message-el {
+  text-align: center;
   font-style: italic;
   font-size: 1.15rem;
   min-height: 1.6rem;
@@ -449,7 +450,8 @@ button.danger {
 
 @media (max-width: 480px) {
   .card { width: 58px; height: 82px; }
-  .card .suit-center { font-size: 1.3rem; }
+  .card .suit-center { font-size: 1.3rem; line-height: 1; }
+  .card .corner { font-size: 0.85rem; }
   button { min-width: 100px; padding: 0.5rem 0.7rem; font-size: 0.85rem; }
 }
 
