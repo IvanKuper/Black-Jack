@@ -51,11 +51,12 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
   let playerHand = [];
   let dealerHand = [];
   let phase = "betting"; // betting | player | dealer | over
+  let timer; // the dealer's next step, or the refill after losing everything
 
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && typeof saved.chips === "number") {
+      if (saved && typeof saved.chips === "number" && saved.chips > 0) {
         state.chips = saved.chips;
         state.streak = saved.streak || 0;
         state.soundOn = saved.soundOn !== false;
@@ -271,6 +272,7 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
     sounds.deal();
     renderHands(false);
     setControlsForPhase();
+    els.resetBtn.parentElement.scrollIntoView({ block: "nearest" }); // Hit and Stand sit below the fold on a phone
 
     const pBJ = isBlackjack(playerHand);
     const dBJ = isBlackjack(dealerHand);
@@ -334,12 +336,12 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
         dealerHand.push(drawCard());
         sounds.deal();
         renderHands(true);
-        setTimeout(step, 550);
+        timer = setTimeout(step, 550);
       } else {
-        setTimeout(finishRound, 350);
+        timer = setTimeout(finishRound, 350);
       }
     };
-    setTimeout(step, 500);
+    timer = setTimeout(step, 500);
   }
 
   function finishRound() {
@@ -406,7 +408,7 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
     setControlsForPhase();
 
     if (state.chips <= 0) {
-      setTimeout(() => {
+      timer = setTimeout(() => {
         setMessage("You're out of chips! Resetting to $100.");
         state.chips = 100;
         updateHud();
@@ -426,9 +428,11 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
     els.dealerSum.textContent = "0";
     setMessage("Place your bet to start the round.");
     setControlsForPhase();
+    els.betPanel.scrollIntoView({ block: "nearest" });
   }
 
   function resetChips() {
+    clearTimeout(timer); // or a dealer still playing would finish the old round on the new bet
     state.chips = 100;
     state.bet = 0;
     state.streak = 0;
@@ -469,10 +473,13 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
   els.soundToggleBtn.addEventListener("click", toggleSound);
 
   document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; // Ctrl+D is a bookmark, not a double down
+    // on a Hebrew or Russian layout, go by the physical key
+    const key = (/[a-z]/i.test(e.key) ? e.key : e.code.slice(3)).toLowerCase();
     if (phase === "player") {
-      if (e.key.toLowerCase() === "h") hit();
-      if (e.key.toLowerCase() === "s") stand();
-      if (e.key.toLowerCase() === "d") doubleDown();
+      if (key === "h") hit();
+      if (key === "s") stand();
+      if (key === "d") doubleDown();
     } else if (e.key === "Enter" && !e.target.closest("button")) {
       // on a focused button Enter already clicks it, so it must not also deal
       if (phase === "betting") deal();
