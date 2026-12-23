@@ -41,7 +41,9 @@ function play(t, ranks, saved) {
   assert.notStrictEqual(rigged, code);
   vm.runInNewContext(rigged, { document, localStorage, window: {}, setTimeout, clearTimeout, RIGGED: [...ranks] });
   return {
+    store,
     text: (id) => get(id).textContent,
+    disabled: (id) => get(id).disabled,
     cards: () => get("player-hand-el").children.length,
     click: (id) => get(id).on.click(),
     bet: (v) => chips.find((c) => c.dataset.value === String(v)).on.click(),
@@ -100,6 +102,32 @@ test("Reset Chips while the dealer plays: the old round does not take the new be
 
 test("a reload right after losing everything starts again with $100", (t) => {
   assert.strictEqual(play(t, [], { chips: 0, streak: 0 }).text("chips-el"), "$100");
+});
+
+test("losing everything and reloading keeps the sound off", (t) => {
+  const g = play(t, [], { chips: 0, streak: 0, soundOn: false });
+  g.click("sound-toggle-btn"); // off to on
+  assert.strictEqual(JSON.parse(g.store.blackjack_state_v1).soundOn, true);
+});
+
+test("Double Down needs chips for the whole doubled bet", (t) => {
+  const g = play(t, ["5", "5", "10", "9", "2"]);
+  g.bet(50);
+  g.bet(25);
+  g.click("deal-btn");
+  assert.strictEqual(g.disabled("double-btn"), true);
+  g.key("d");
+  assert.strictEqual(g.text("bet-el"), "$75");
+  assert.strictEqual(g.cards(), 2);
+});
+
+test("Double Down with exactly enough chips", (t) => {
+  const g = play(t, ["5", "6", "10", "9", "10"]);
+  g.bet(50);
+  g.click("deal-btn");
+  g.click("double-btn");
+  g.wait();
+  assert.strictEqual(g.text("chips-el"), "$200");
 });
 
 test("keys: Ctrl+D and a held key do nothing, H works on a Hebrew layout", (t) => {

@@ -56,8 +56,8 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      if (saved && typeof saved.chips === "number" && saved.chips > 0) {
-        state.chips = saved.chips;
+      if (saved && typeof saved.chips === "number") {
+        if (saved.chips > 0) state.chips = saved.chips;
         state.streak = saved.streak || 0;
         state.soundOn = saved.soundOn !== false;
       }
@@ -236,7 +236,7 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
 
     els.hitBtn.disabled = !playing;
     els.standBtn.disabled = !playing;
-    els.doubleBtn.disabled = !playing || playerHand.length !== 2 || state.chips < state.bet;
+    els.doubleBtn.disabled = !playing || playerHand.length !== 2 || state.chips < state.bet * 2; // the bet is still part of chips
     els.newRoundBtn.disabled = !over;
   }
 
@@ -313,7 +313,7 @@ document.querySelectorAll("link[data-async]").forEach((l) => {
 
   function doubleDown() {
     if (phase !== "player" || playerHand.length !== 2) return;
-    if (state.chips < state.bet) return;
+    if (state.chips < state.bet * 2) return;
     state.bet *= 2;
     updateHud();
     playerHand.push(drawCard());
