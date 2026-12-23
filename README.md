@@ -10,7 +10,7 @@ A browser Blackjack game. Bet chips, hit, stand, double down and try to beat the
 
 ## Play
 
-No install needed. Open `index.html` in a browser.
+No install needed. Open `index.html` in a browser. Tests: `node --test` (no packages needed).
 
 ## How to play
 
